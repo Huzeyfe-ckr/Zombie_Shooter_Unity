@@ -1,0 +1,41 @@
+# Unity : dossiers générés automatiquement (à ne pas mettre sur GitHub)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Fichiers générés par les éditeurs de code
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Fichiers de build
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Crash reports et fichiers système
+sysinfo.txt
+crashlytics-buildid.txt
+.DS_Store
