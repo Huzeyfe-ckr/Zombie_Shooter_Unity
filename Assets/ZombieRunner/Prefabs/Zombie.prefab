@@ -2307,6 +2307,7 @@ GameObject:
   - component: {fileID: 9027775532978082531}
   - component: {fileID: 5730489764268535669}
   - component: {fileID: 6617865834480869210}
+  - component: {fileID: 2652773606967590211}
   m_Layer: 0
   m_Name: Zombie
   m_TagString: Untagged
@@ -2393,11 +2394,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e200fe6a3561f40c39bb60f422b49238, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Zombie
-  vitesse: 2.5
+  vitesse: 3
   vie: 3
   degatsAuJoueur: 1
+  explosionALaMort: {fileID: 0}
+  loots:
+  - {fileID: 3269648296120867755, guid: 51c815051aebf48dfb6c3b37eda20e25, type: 3}
+  - {fileID: 3269648296120867755, guid: 51c815051aebf48dfb6c3b37eda20e25, type: 3}
+  - {fileID: 7754301350211120592, guid: e6ff8462d336b4da38ed9c9bdf821973, type: 3}
+  - {fileID: 7262213093621895229, guid: 9916285f69a9a4b5bb67e1fb13187299, type: 3}
+  chanceLoot: 0.3
   sonTouche: {fileID: 8300000, guid: c10aab8f66c424c7a987ee5645344494, type: 3}
   sonMort: {fileID: 8300000, guid: 3569b96ec1e55498c97b6acafb0d8eda, type: 3}
+  grognements:
+  - {fileID: 8300000, guid: 3f840510b5985466089cc0617a21082d, type: 3}
+  - {fileID: 8300000, guid: 9b556c20fcac8436390019652167cf27, type: 3}
+  - {fileID: 8300000, guid: 2fb1a9a917aef4e3f97dd8c03f214b02, type: 3}
   effetMort: {fileID: 8703380610344503810, guid: 261a00be6f86b41c5b82ed7c29d1e7e7, type: 3}
   barreDeVie: {fileID: 6328615224071434847}
   remplissage: {fileID: 9116015390095526157}
@@ -2411,7 +2423,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.4
-  m_Speed: 2.5
+  m_Speed: 3
   m_Acceleration: 20
   avoidancePriority: 50
   m_AngularSpeed: 720
@@ -2423,6 +2435,103 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 1
+--- !u!82 &2652773606967590211
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9060980335264143361}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 0.8
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 2
+  MaxDistance: 30
+  Pan2D: 0
+  rolloffMode: 1
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &9158773363118453410
 GameObject:
   m_ObjectHideFlags: 0

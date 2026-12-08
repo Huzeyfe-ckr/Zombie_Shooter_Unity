@@ -2,13 +2,13 @@ using UnityEngine;
 
 // Le générateur : crée des zombies sur les points d'apparition (les cercles violets),
 // de plus en plus vite. Il fait aussi apparaître des trousses de soin de temps en temps.
+// (Les zombies normaux, coureurs, gros et explosifs sont des prefabs différents.)
 public class GenerateurDeZombies : MonoBehaviour
 {
     [Header("Zombies")]
-    public GameObject prefabZombie;
-    public GameObject prefabGrosZombie;     // plus lent mais beaucoup plus résistant
-    [Range(0f, 1f)]
-    public float chanceGrosZombie = 0.2f;   // 0.2 = 1 zombie sur 5 est un gros
+    // La liste des types de zombies. On en tire un au hasard.
+    // Astuce : mets plusieurs fois le même zombie dans la liste pour qu'il apparaisse plus souvent.
+    public GameObject[] typesDeZombies;
     public Transform[] pointsApparition;
     public float delai = 3f;           // secondes entre deux zombies au début
     public float delaiMinimum = 1.5f;  // le plus rapide possible
@@ -29,9 +29,8 @@ public class GenerateurDeZombies : MonoBehaviour
     {
         if (GameManager.instance.partieFinie) return;
 
-        // Zombie normal ou gros zombie ? On tire au sort.
-        GameObject modele = prefabZombie;
-        if (Random.value < chanceGrosZombie) modele = prefabGrosZombie;
+        // Quel type de zombie ? On tire au sort dans la liste.
+        GameObject modele = typesDeZombies[Random.Range(0, typesDeZombies.Length)];
 
         // On choisit un point d'apparition au hasard et on y crée le zombie (objet créé pendant la partie).
         Transform point = pointsApparition[Random.Range(0, pointsApparition.Length)];

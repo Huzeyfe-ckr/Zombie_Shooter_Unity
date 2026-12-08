@@ -20,14 +20,18 @@ public class Balle : MonoBehaviour
     // Appelée par Unity quand la balle entre dans un autre collider.
     void OnTriggerEnter(Collider autre)
     {
-        // On ignore le joueur (c'est lui qui tire), les autres balles et les trousses de soin.
-        if (autre.CompareTag("Player") || autre.GetComponent<Balle>() != null || autre.GetComponent<Soin>() != null) return;
+        // On ignore le joueur (c'est lui qui tire), les autres balles et les loots.
+        if (autre.CompareTag("Player") || autre.GetComponent<Balle>() != null || autre.GetComponent<Loot>() != null) return;
 
         // Si c'est un zombie, il perd de la vie.
         Zombie zombie = autre.GetComponent<Zombie>();
         if (zombie != null) zombie.PrendreDesDegats(degats);
 
-        // Zombie, sol ou mur : la balle disparaît.
+        // Si c'est un baril rouge, il explose.
+        BarilExplosif baril = autre.GetComponentInParent<BarilExplosif>();
+        if (baril != null) baril.Exploser();
+
+        // Zombie, baril, sol ou mur : la balle disparaît.
         Destroy(gameObject);
     }
 }

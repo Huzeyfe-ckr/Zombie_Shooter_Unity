@@ -2,7 +2,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Le personnage, vu à la première personne (la caméra est à la place de ses yeux).
-// Souris : regarder   Z Q S D : bouger   Shift : courir   Espace : sauter   Clic gauche (ou F) : tirer
+// Souris : regarder   Z Q S D : bouger   Shift : courir   Espace : sauter
+// (Les armes et les grenades sont dans le script Armes.)
 public class Joueur : MonoBehaviour
 {
     [Header("Déplacement")]
@@ -15,22 +16,18 @@ public class Joueur : MonoBehaviour
     public Transform modele;           // le personnage 3D (on le tourne dans la même direction que le regard)
     public float sensibiliteSouris = 0.1f;
 
-    [Header("Tir")]
-    public GameObject prefabBalle;     // le modèle de balle à créer
-    public Transform pointDeTir;       // le bout de l'arme
-    public float delaiEntreTirs = 0.2f;
-    public AudioClip sonTir;
-
     Rigidbody rb;
     Animator animator;
     float rotationHorizontale = 0f;    // gauche / droite (en degrés)
     float rotationVerticale = 0f;      // haut / bas (en degrés)
-    float prochainTir = 0f;
+    Vector3 positionTete;              // position normale de la caméra
+    float secousse = 0f;               // force du tremblement de la caméra (explosions)
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         animator = GetComponentInChildren<Animator>();
+        positionTete = tete.localPosition;
 
         // On cache la souris et on la bloque au centre de l'écran.
         Cursor.lockState = CursorLockMode.Locked;
@@ -68,17 +65,18 @@ public class Joueur : MonoBehaviour
         if (clavier.spaceKey.wasPressedThisFrame && EstAuSol())
             rb.AddForce(Vector3.up * forceSaut, ForceMode.Impulse);
 
-        // 4. TIRER : on crée une balle au bout de l'arme
-        bool veutTirer = souris.leftButton.isPressed || clavier.fKey.isPressed;
-        if (veutTirer && Time.time >= prochainTir)
-        {
-            Instantiate(prefabBalle, pointDeTir.position, pointDeTir.rotation);
-            AudioSource.PlayClipAtPoint(sonTir, pointDeTir.position, 0.5f);
-            prochainTir = Time.time + delaiEntreTirs;
-        }
+        // 4. TREMBLEMENT de la caméra : elle bouge un peu au hasard, puis se calme
+        tete.localPosition = positionTete + Random.insideUnitSphere * secousse;
+        secousse = Mathf.MoveTowards(secousse, 0f, Time.deltaTime);
 
         // Animation : course ou attente
         if (animator != null) animator.SetBool("Court", direction != Vector3.zero);
+    }
+
+    // Appelée par les explosions.
+    public void Secouer(float force)
+    {
+        secousse = Mathf.Max(secousse, force);
     }
 
     // Un petit rayon vers le bas, depuis les pieds : s'il touche quelque chose, on est au sol.

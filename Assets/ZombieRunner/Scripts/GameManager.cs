@@ -9,11 +9,12 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager instance; // les autres scripts l'appellent avec GameManager.instance
 
-    public int zombiesPourGagner = 20;
+    public int zombiesPourGagner = 30;
     public int vies = 5;
     public int viesMax = 5;    // les trousses de soin ne font pas dépasser ce nombre
     public Text texteInfos;    // en haut à gauche
     public Text texteMessage;  // au milieu de l'écran
+    public Text texteLoot;     // petit message quand on ramasse quelque chose
     public RectTransform barreDeVie; // la partie colorée de ma barre de vie (en bas de l'écran)
     public Image flashEcran;   // rouge quand on est touché, vert quand on se soigne
     public AudioClip sonDegat; // quand un zombie nous touche
@@ -30,10 +31,12 @@ public class GameManager : MonoBehaviour
     {
         Time.timeScale = 1f; // le temps avait été arrêté à la fin de la partie précédente
         texteMessage.text = "Tue " + zombiesPourGagner + " zombies avant qu'ils ne te touchent " + vies + " fois !\n"
-                          + "Souris : viser    Clic gauche (ou F) : tirer\n"
+                          + "Souris : viser    Clic gauche (ou F) : tirer    G : grenade\n"
+                          + "1 2 3 ou molette : changer d'arme\n"
                           + "Z Q S D : bouger    Shift : courir    Espace : sauter\n"
-                          + "Les croix rouges redonnent une vie !";
-        Invoke(nameof(EffacerMessage), 5f);
+                          + "Tire sur les barils rouges, ramasse ce que lâchent les zombies !";
+        texteLoot.text = "";
+        Invoke(nameof(EffacerMessage), 6f);
         MettreAJourInfos();
     }
 
@@ -73,6 +76,19 @@ public class GameManager : MonoBehaviour
         vies = Mathf.Min(vies + 1, viesMax);
         flashEcran.color = new Color(0f, 1f, 0f, 0.3f); // écran vert
         MettreAJourInfos();
+    }
+
+    // Un petit message qui s'efface tout seul (ex : "+2 grenades").
+    public void MessageCourt(string message)
+    {
+        texteLoot.text = message;
+        CancelInvoke(nameof(EffacerMessageCourt));
+        Invoke(nameof(EffacerMessageCourt), 1.5f);
+    }
+
+    void EffacerMessageCourt()
+    {
+        texteLoot.text = "";
     }
 
     void FinDePartie(string titre)
