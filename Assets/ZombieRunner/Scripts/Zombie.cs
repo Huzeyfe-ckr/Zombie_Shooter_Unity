@@ -1,38 +1,46 @@
 using UnityEngine;
+using UnityEngine.AI;
 
-// Un zombie : il marche vers le joueur en suivant les collines.
+// Un zombie : il marche vers le joueur en contournant les obstacles (grâce au NavMesh).
 // Il faut le toucher plusieurs fois pour le tuer. S'il touche le joueur, le joueur perd une vie.
 public class Zombie : MonoBehaviour
 {
     public float vitesse = 2.5f;
-    public int vie = 3;          // nombre de balles pour le tuer
+    public int vie = 3;              // nombre de balles pour le tuer
+    public int degatsAuJoueur = 1;   // vies retirées au joueur s'il le touche
+    public AudioClip sonTouche;      // quand une balle le touche
+    public AudioClip sonMort;        // quand il meurt
+    public GameObject effetMort;     // l'explosion de morceaux quand il meurt
+    public Transform barreDeVie;     // la barre au-dessus de sa tête
+    public Transform remplissage;    // la partie rouge de la barre, qu'on rétrécit
 
     Transform joueur;
-    Terrain terrain;
+    NavMeshAgent agent;  // le composant qui calcule le chemin et fait marcher le zombie
     Renderer rendu;
     Color couleurNormale;
+    int vieMax;
 
     void Start()
     {
         joueur = GameObject.FindWithTag("Player").transform;
-        terrain = Terrain.activeTerrain;
+        agent = GetComponent<NavMeshAgent>();
+        agent.speed = vitesse;
         rendu = GetComponentInChildren<Renderer>();
         couleurNormale = rendu.material.color;
+        vieMax = vie;
+        barreDeVie.gameObject.SetActive(false); // cachée tant qu'il n'est pas blessé
     }
 
     void Update()
     {
         if (GameManager.instance.partieFinie) return;
 
-        // Avancer vers le joueur...
-        Vector3 cible = new Vector3(joueur.position.x, transform.position.y, joueur.position.z);
-        Vector3 position = Vector3.MoveTowards(transform.position, cible, vitesse * Time.deltaTime);
+        // On donne la position du joueur comme destination : l'agent trouve le chemin tout seul
+        // (il contourne les cabanes et les arbres, et suit les collines).
+        agent.SetDestination(joueur.position);
 
-        // ...en restant collé au sol (il monte et descend avec le terrain).
-        position.y = terrain.SampleHeight(position) + terrain.transform.position.y;
-        transform.position = position;
-
-        transform.LookAt(new Vector3(joueur.position.x, transform.position.y, joueur.position.z));
+        // La barre de vie est toujours tournée vers la caméra.
+        barreDeVie.rotation = Camera.main.transform.rotation;
     }
 
     // Appelée par la balle quand elle touche le zombie.
@@ -41,14 +49,21 @@ public class Zombie : MonoBehaviour
         if (vie <= 0) return; // déjà mort
 
         vie -= degats;
+        AudioSource.PlayClipAtPoint(sonTouche, transform.position);
+
+        // On affiche la barre et on la rétrécit (ex : 2 vies sur 3 -> 2/3 de la longueur).
+        barreDeVie.gameObject.SetActive(true);
+        remplissage.localScale = new Vector3((float)vie / vieMax, 1f, 1f);
 
         // Il devient rouge un court instant et recule un peu.
         rendu.material.color = Color.red;
         Invoke(nameof(RemettreCouleur), 0.1f);
-        transform.position -= transform.forward * 0.5f;
+        agent.Move(-transform.forward * 0.5f);
 
         if (vie <= 0)
         {
+            AudioSource.PlayClipAtPoint(sonMort, transform.position);
+            Instantiate(effetMort, transform.position + Vector3.up, Quaternion.identity);
             GameManager.instance.ZombieTue();
             Destroy(gameObject);
         }
@@ -64,7 +79,7 @@ public class Zombie : MonoBehaviour
     {
         if (autre.CompareTag("Player"))
         {
-            GameManager.instance.JoueurTouche();
+            GameManager.instance.JoueurTouche(degatsAuJoueur);
             Destroy(gameObject);
         }
     }

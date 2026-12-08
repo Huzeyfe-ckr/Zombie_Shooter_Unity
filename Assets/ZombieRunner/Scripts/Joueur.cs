@@ -19,6 +19,7 @@ public class Joueur : MonoBehaviour
     public GameObject prefabBalle;     // le modèle de balle à créer
     public Transform pointDeTir;       // le bout de l'arme
     public float delaiEntreTirs = 0.2f;
+    public AudioClip sonTir;
 
     Rigidbody rb;
     Animator animator;
@@ -72,6 +73,7 @@ public class Joueur : MonoBehaviour
         if (veutTirer && Time.time >= prochainTir)
         {
             Instantiate(prefabBalle, pointDeTir.position, pointDeTir.rotation);
+            AudioSource.PlayClipAtPoint(sonTir, pointDeTir.position, 0.5f);
             prochainTir = Time.time + delaiEntreTirs;
         }
 

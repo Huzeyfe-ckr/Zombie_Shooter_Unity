@@ -11,9 +11,12 @@ public class GameManager : MonoBehaviour
 
     public int zombiesPourGagner = 20;
     public int vies = 5;
+    public int viesMax = 5;    // les trousses de soin ne font pas dépasser ce nombre
     public Text texteInfos;    // en haut à gauche
     public Text texteMessage;  // au milieu de l'écran
-    public Image flashRouge;   // l'écran devient rouge quand on est touché
+    public RectTransform barreDeVie; // la partie colorée de ma barre de vie (en bas de l'écran)
+    public Image flashEcran;   // rouge quand on est touché, vert quand on se soigne
+    public AudioClip sonDegat; // quand un zombie nous touche
 
     public bool partieFinie = false;
     int zombiesTues = 0;
@@ -28,7 +31,8 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f; // le temps avait été arrêté à la fin de la partie précédente
         texteMessage.text = "Tue " + zombiesPourGagner + " zombies avant qu'ils ne te touchent " + vies + " fois !\n"
                           + "Souris : viser    Clic gauche (ou F) : tirer\n"
-                          + "Z Q S D : bouger    Shift : courir    Espace : sauter";
+                          + "Z Q S D : bouger    Shift : courir    Espace : sauter\n"
+                          + "Les croix rouges redonnent une vie !";
         Invoke(nameof(EffacerMessage), 5f);
         MettreAJourInfos();
     }
@@ -39,10 +43,10 @@ public class GameManager : MonoBehaviour
         if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
 
-        // Le flash rouge s'efface petit à petit.
-        Color couleur = flashRouge.color;
+        // Le flash de couleur s'efface petit à petit.
+        Color couleur = flashEcran.color;
         couleur.a = Mathf.MoveTowards(couleur.a, 0f, Time.unscaledDeltaTime);
-        flashRouge.color = couleur;
+        flashEcran.color = couleur;
     }
 
     public void ZombieTue()
@@ -53,13 +57,22 @@ public class GameManager : MonoBehaviour
         if (zombiesTues >= zombiesPourGagner) FinDePartie("VICTOIRE !");
     }
 
-    public void JoueurTouche()
+    public void JoueurTouche(int degats)
     {
         if (partieFinie) return;
-        vies--;
-        flashRouge.color = new Color(1f, 0f, 0f, 0.5f); // écran rouge
+        vies = Mathf.Max(0, vies - degats);
+        flashEcran.color = new Color(1f, 0f, 0f, 0.5f); // écran rouge
+        AudioSource.PlayClipAtPoint(sonDegat, Camera.main.transform.position);
         MettreAJourInfos();
         if (vies <= 0) FinDePartie("PERDU !");
+    }
+
+    public void AjouterVie()
+    {
+        if (partieFinie) return;
+        vies = Mathf.Min(vies + 1, viesMax);
+        flashEcran.color = new Color(0f, 1f, 0f, 0.3f); // écran vert
+        MettreAJourInfos();
     }
 
     void FinDePartie(string titre)
@@ -73,7 +86,12 @@ public class GameManager : MonoBehaviour
 
     void MettreAJourInfos()
     {
-        texteInfos.text = "Zombies tués : " + zombiesTues + " / " + zombiesPourGagner + "\nVies : " + vies;
+        texteInfos.text = "Zombies tués : " + zombiesTues + " / " + zombiesPourGagner + "\nVies : " + vies + " / " + viesMax;
+
+        // La barre de vie : sa longueur et sa couleur dépendent des vies qui restent (vert = plein, rouge = presque mort).
+        float fraction = (float)vies / viesMax;
+        barreDeVie.localScale = new Vector3(fraction, 1f, 1f);
+        barreDeVie.GetComponent<Image>().color = Color.Lerp(Color.red, Color.green, fraction);
     }
 
     void EffacerMessage()
