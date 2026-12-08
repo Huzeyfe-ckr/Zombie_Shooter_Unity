@@ -1,66 +1,88 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Le personnage : il se déplace avec Z Q S D, saute avec Espace et tire tout seul vers l'avant.
+// Le personnage, vu à la première personne (la caméra est à la place de ses yeux).
+// Souris : regarder   Z Q S D : bouger   Shift : courir   Espace : sauter   Clic gauche (ou F) : tirer
 public class Joueur : MonoBehaviour
 {
-    public float vitesse = 6f;          // vitesse de déplacement (mètres par seconde)
-    public float forceSaut = 7f;        // force de l'impulsion du saut
-    public GameObject prefabBalle;      // la balle à créer à chaque tir
-    public Transform pointDeTir;        // d'où partent les balles
-    public float delaiEntreTirs = 0.3f; // secondes entre deux tirs
+    [Header("Déplacement")]
+    public float vitesse = 5f;
+    public float vitesseCourse = 9f;   // quand on maintient Shift
+    public float forceSaut = 6f;
+
+    [Header("Regard")]
+    public Transform tete;             // la caméra (enfant du joueur, au niveau des yeux)
+    public Transform modele;           // le personnage 3D (on le tourne dans la même direction que le regard)
+    public float sensibiliteSouris = 0.1f;
+
+    [Header("Tir")]
+    public GameObject prefabBalle;     // le modèle de balle à créer
+    public Transform pointDeTir;       // le bout de l'arme
+    public float delaiEntreTirs = 0.2f;
 
     Rigidbody rb;
     Animator animator;
-    bool auSol = true;
+    float rotationHorizontale = 0f;    // gauche / droite (en degrés)
+    float rotationVerticale = 0f;      // haut / bas (en degrés)
     float prochainTir = 0f;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         animator = GetComponentInChildren<Animator>();
+
+        // On cache la souris et on la bloque au centre de l'écran.
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     void Update()
     {
         if (GameManager.instance.partieFinie) return;
+
         Keyboard clavier = Keyboard.current;
-        if (clavier == null) return;
+        Mouse souris = Mouse.current;
+        if (clavier == null || souris == null) return;
 
-        // 1. Déplacement. Unity lit la POSITION des touches d'un clavier anglais :
-        //    wKey = touche Z, aKey = touche Q sur un clavier AZERTY.
-        float x = 0f;
-        float z = 0f;
-        if (clavier.aKey.isPressed) x = -1f; // Q : gauche
-        if (clavier.dKey.isPressed) x = 1f;  // D : droite
-        if (clavier.wKey.isPressed) z = 1f;  // Z : avancer
-        if (clavier.sKey.isPressed) z = -1f; // S : reculer
+        // 1. REGARDER avec la souris
+        Vector2 mouvementSouris = souris.delta.ReadValue() * sensibiliteSouris;
+        rotationHorizontale += mouvementSouris.x;
+        rotationVerticale -= mouvementSouris.y;
+        rotationVerticale = Mathf.Clamp(rotationVerticale, -80f, 80f); // on ne peut pas se retourner la tête
+        tete.localRotation = Quaternion.Euler(rotationVerticale, rotationHorizontale, 0f);
+        modele.localRotation = Quaternion.Euler(0f, rotationHorizontale, 0f);
 
-        Vector3 direction = new Vector3(x, 0f, z).normalized;
-        // On garde la vitesse verticale (y) pour ne pas casser le saut ni la chute.
-        rb.linearVelocity = new Vector3(direction.x * vitesse, rb.linearVelocity.y, direction.z * vitesse);
+        // 2. SE DÉPLACER (par rapport à la direction du regard)
+        float x = 0f, z = 0f;
+        if (clavier.aKey.isPressed) x = -1f;   // Q sur un clavier AZERTY
+        if (clavier.dKey.isPressed) x = 1f;
+        if (clavier.wKey.isPressed) z = 1f;    // Z sur un clavier AZERTY
+        if (clavier.sKey.isPressed) z = -1f;
 
-        // 2. Saut : seulement si on touche le sol.
-        if (clavier.spaceKey.wasPressedThisFrame && auSol)
-        {
+        Vector3 direction = Quaternion.Euler(0f, rotationHorizontale, 0f) * new Vector3(x, 0f, z).normalized;
+        float v = clavier.leftShiftKey.isPressed ? vitesseCourse : vitesse;
+        rb.linearVelocity = new Vector3(direction.x * v, rb.linearVelocity.y, direction.z * v);
+
+        // 3. SAUTER (seulement si on a les pieds sur le sol)
+        if (clavier.spaceKey.wasPressedThisFrame && EstAuSol())
             rb.AddForce(Vector3.up * forceSaut, ForceMode.Impulse);
-            auSol = false;
-        }
 
-        // 3. Tir automatique : on CRÉE une balle pendant la partie.
-        if (Time.time >= prochainTir)
+        // 4. TIRER : on crée une balle au bout de l'arme
+        bool veutTirer = souris.leftButton.isPressed || clavier.fKey.isPressed;
+        if (veutTirer && Time.time >= prochainTir)
         {
             Instantiate(prefabBalle, pointDeTir.position, pointDeTir.rotation);
             prochainTir = Time.time + delaiEntreTirs;
         }
 
-        // 4. Animation : course si on bouge, attente sinon.
+        // Animation : course ou attente
         if (animator != null) animator.SetBool("Court", direction != Vector3.zero);
     }
 
-    // Appelée par Unity quand le personnage touche un objet solide.
-    void OnCollisionEnter(Collision collision)
+    // Un petit rayon vers le bas, depuis les pieds : s'il touche quelque chose, on est au sol.
+    bool EstAuSol()
     {
-        if (collision.gameObject.name == "Sol") auSol = true; // il est retombé : il peut ressauter
+        return Physics.Raycast(transform.position + Vector3.up * 0.1f, Vector3.down, 0.3f,
+                               Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
     }
 }

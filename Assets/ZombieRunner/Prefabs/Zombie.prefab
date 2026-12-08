@@ -2146,7 +2146,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e200fe6a3561f40c39bb60f422b49238, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Zombie
-  vitesse: 2
+  vitesse: 2.5
+  vie: 3
 --- !u!1 &9158773363118453410
 GameObject:
   m_ObjectHideFlags: 0

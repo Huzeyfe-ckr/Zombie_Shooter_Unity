@@ -1,23 +1,30 @@
 using UnityEngine;
 
-// Le générateur : il crée un zombie toutes les "delai" secondes, à une position au hasard.
+// Le générateur : crée des zombies sur les points d'apparition (les cercles violets),
+// de plus en plus vite.
 public class GenerateurDeZombies : MonoBehaviour
 {
     public GameObject prefabZombie;
-    public float delai = 1.5f;   // secondes entre deux zombies
-    public float largeur = 6f;   // les zombies apparaissent entre -largeur et +largeur sur l'axe X
+    public Transform[] pointsApparition;
+    public float delai = 3f;           // secondes entre deux zombies au début
+    public float delaiMinimum = 1.2f;  // le plus rapide possible
+    public float acceleration = 0.08f; // on retire ce temps après chaque zombie
 
     void Start()
     {
-        // Appelle CreerZombie après 1 seconde, puis toutes les "delai" secondes.
-        InvokeRepeating(nameof(CreerZombie), 1f, delai);
+        Invoke(nameof(CreerZombie), 2f); // premier zombie après 2 secondes
     }
 
     void CreerZombie()
     {
         if (GameManager.instance.partieFinie) return;
 
-        Vector3 position = transform.position + new Vector3(Random.Range(-largeur, largeur), 0f, 0f);
-        Instantiate(prefabZombie, position, Quaternion.identity); // objet créé pendant la partie
+        // On choisit un point d'apparition au hasard et on y crée un zombie (objet créé pendant la partie).
+        Transform point = pointsApparition[Random.Range(0, pointsApparition.Length)];
+        Instantiate(prefabZombie, point.position, Quaternion.identity);
+
+        // Le prochain arrivera un peu plus vite.
+        delai = Mathf.Max(delaiMinimum, delai - acceleration);
+        Invoke(nameof(CreerZombie), delai);
     }
 }

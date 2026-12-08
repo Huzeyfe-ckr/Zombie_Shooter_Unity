@@ -10,9 +10,10 @@ public class GameManager : MonoBehaviour
     public static GameManager instance; // les autres scripts l'appellent avec GameManager.instance
 
     public int zombiesPourGagner = 20;
-    public int vies = 3;
-    public Text texteInfos;   // en haut à gauche
-    public Text texteMessage; // au milieu de l'écran
+    public int vies = 5;
+    public Text texteInfos;    // en haut à gauche
+    public Text texteMessage;  // au milieu de l'écran
+    public Image flashRouge;   // l'écran devient rouge quand on est touché
 
     public bool partieFinie = false;
     int zombiesTues = 0;
@@ -26,8 +27,9 @@ public class GameManager : MonoBehaviour
     {
         Time.timeScale = 1f; // le temps avait été arrêté à la fin de la partie précédente
         texteMessage.text = "Tue " + zombiesPourGagner + " zombies avant qu'ils ne te touchent " + vies + " fois !\n"
-                          + "Z Q S D : bouger    Espace : sauter";
-        Invoke(nameof(EffacerMessage), 4f);
+                          + "Souris : viser    Clic gauche (ou F) : tirer\n"
+                          + "Z Q S D : bouger    Shift : courir    Espace : sauter";
+        Invoke(nameof(EffacerMessage), 5f);
         MettreAJourInfos();
     }
 
@@ -36,6 +38,11 @@ public class GameManager : MonoBehaviour
         // R : on recharge la scène pour recommencer.
         if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+
+        // Le flash rouge s'efface petit à petit.
+        Color couleur = flashRouge.color;
+        couleur.a = Mathf.MoveTowards(couleur.a, 0f, Time.unscaledDeltaTime);
+        flashRouge.color = couleur;
     }
 
     public void ZombieTue()
@@ -50,6 +57,7 @@ public class GameManager : MonoBehaviour
     {
         if (partieFinie) return;
         vies--;
+        flashRouge.color = new Color(1f, 0f, 0f, 0.5f); // écran rouge
         MettreAJourInfos();
         if (vies <= 0) FinDePartie("PERDU !");
     }
@@ -58,7 +66,9 @@ public class GameManager : MonoBehaviour
     {
         partieFinie = true;
         texteMessage.text = titre + "\nAppuie sur R pour rejouer";
-        Time.timeScale = 0f; // tout s'arrête
+        Time.timeScale = 0f;                    // tout s'arrête
+        Cursor.lockState = CursorLockMode.None; // on rend la souris
+        Cursor.visible = true;
     }
 
     void MettreAJourInfos()
