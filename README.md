@@ -1,6 +1,29 @@
-# Zombie Shooter
+# 🧟 Zombie Shooter
 
-**Règle :** tue 30 zombies avant qu'ils ne te touchent 5 fois.
+Jeu de tir à la première personne fait avec **Unity 6**. Des hordes de zombies sortent de portails violets et te foncent dessus : tue-en **30** avant qu'ils ne te touchent **5 fois**.
+
+![Vue en jeu](docs/images/gameplay.png)
+
+## Fonctionnalités
+
+- 🔫 **3 armes** : pistolet, mitraillette et fusil à pompe, plus des **grenades**
+- 🧟 **4 types de zombies** qui contournent les obstacles grâce au NavMesh
+- 🛢️ **Barils explosifs** qui explosent en chaîne
+- 🎁 **Loots** : trousses de soin, munitions, grenades
+- ⛰️ Terrain avec collines, cabanes, arbres et rochers
+- 🔊 Sons synthétisés pour le projet (tirs, explosions, grognements, vent)
+
+## Installation
+
+1. Installer **Unity 6000.6.8f1** (ou une version Unity 6 proche) avec [Unity Hub](https://unity.com/download).
+2. Cloner le projet :
+   ```bash
+   git clone https://github.com/Huzeyfe-ckr/Zombie_Shooter_Unity.git
+   ```
+3. Dans Unity Hub : **Add → Add project from disk** et choisir le dossier cloné. Au premier lancement, Unity télécharge les packages et importe les fichiers : ça prend quelques minutes.
+4. Ouvrir la scène `Assets/Scenes/SampleScene.unity` puis cliquer sur **Play** ▶️.
+
+> Packages utilisés (installés automatiquement depuis `Packages/manifest.json`) : Universal Render Pipeline, Input System, AI Navigation.
 
 ## Touches
 - **Souris** : regarder et viser (vue à la première personne)
@@ -25,6 +48,11 @@ L'arme choisie et ses munitions sont affichées en bas à droite.
 - Quand une arme n'a plus de munitions, elle fait « clic ».
 
 ## Les zombies
+
+![Les 4 types de zombies : normal, coureur, gros zombie et exploseur](docs/images/zombies.png)
+
+*De gauche à droite : zombie, coureur, gros zombie, exploseur.*
+
 Ils sortent des cercles violets, de plus en plus souvent, et contournent les obstacles (NavMesh).
 - **Zombie** : normal, il meurt en 3 balles.
 - **Coureur** (teinte rouge) : 2 fois plus rapide, mais fragile (2 balles).
@@ -39,6 +67,12 @@ Une barre de vie apparaît au-dessus d'un zombie dès qu'il est touché. Les zom
   - **Caisse de munitions** (verte avec des balles) : recharge la mitraillette et le fusil à pompe.
   - **Caisse de grenades** : +2 grenades.
 - **Barils rouges** : tire dessus ou lance une grenade, ils explosent. L'explosion tue les zombies proches et fait exploser les barils voisins. Attention, elle te fait perdre une vie si tu es trop près.
+
+## La carte
+
+![Vue d'ensemble de la carte](docs/images/carte.png)
+
+Les cercles violets sont les points d'apparition des zombies, les petits cylindres rouges sont les barils explosifs.
 
 ## Fin de partie
 - **VICTOIRE** quand le compteur atteint 30 zombies tués.
