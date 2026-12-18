@@ -1,103 +1,64 @@
-# 🧟 Zombie Shooter
+# Zombie Shooter
 
-Jeu de tir à la première personne fait avec **Unity 6**. Des hordes de zombies sortent de portails violets et te foncent dessus : tue-en **30** avant qu'ils ne te touchent **5 fois**.
+Jeu de tir à la première personne réalisé avec **Unity 6** (6000.6.8f1).
 
 ![Vue en jeu](docs/images/gameplay.png)
 
-## Fonctionnalités
+## Le projet
 
-- 🔫 **3 armes** : pistolet, mitraillette et fusil à pompe, plus des **grenades**
-- 🧟 **4 types de zombies** qui contournent les obstacles grâce au NavMesh
-- 🛢️ **Barils explosifs** qui explosent en chaîne
-- 🎁 **Loots** : trousses de soin, munitions, grenades
-- ⛰️ Terrain avec collines, cabanes, arbres et rochers
-- 🔊 Sons synthétisés pour le projet (tirs, explosions, grognements, vent)
+L'idée était de faire un petit jeu de survie : le joueur est sur une carte avec des collines, des cabanes et des arbres. Des zombies apparaissent en continu et lui foncent dessus. Le but est d'en **tuer 30 avant de se faire toucher 5 fois**.
 
-## Installation
+Pour lancer le jeu : ouvrir le dossier dans Unity Hub, ouvrir la scène `Assets/Scenes/SampleScene.unity`, puis cliquer sur **Play**.
 
-1. Installer **Unity 6000.6.8f1** (ou une version Unity 6 proche) avec [Unity Hub](https://unity.com/download).
-2. Cloner le projet :
-   ```bash
-   git clone https://github.com/Huzeyfe-ckr/Zombie_Shooter_Unity.git
-   ```
-3. Dans Unity Hub : **Add → Add project from disk** et choisir le dossier cloné. Au premier lancement, Unity télécharge les packages et importe les fichiers : ça prend quelques minutes.
-4. Ouvrir la scène `Assets/Scenes/SampleScene.unity` puis cliquer sur **Play** ▶️.
+**Touches :** souris pour viser, clic gauche pour tirer, Z Q S D pour se déplacer, Shift pour courir, Espace pour sauter, 1 / 2 / 3 ou la molette pour changer d'arme, G pour lancer une grenade, R pour recommencer.
 
-> Packages utilisés (installés automatiquement depuis `Packages/manifest.json`) : Universal Render Pipeline, Input System, AI Navigation.
+## Ce que j'ai réussi
 
-## Touches
-- **Souris** : regarder et viser (vue à la première personne)
-- **Clic gauche** (ou **F**) : tirer. On peut maintenir pour tirer en continu.
-- **1 / 2 / 3** (touches au-dessus des lettres) ou **molette** : changer d'arme
-- **G** : lancer une grenade
-- **Z Q S D** : se déplacer (W A S D sur un clavier QWERTY)
-- **Shift** : courir
-- **Espace** : sauter
-- **R** : recommencer
+- **Déplacements à la première personne** : marche, course, saut et caméra à la souris (nouvel Input System).
+- **3 armes** qui se comportent différemment :
+  - le pistolet, précis, aux munitions infinies ;
+  - la mitraillette, rapide mais moins précise ;
+  - le fusil à pompe, qui tire 7 plombs à la fois.
+- **Grenades** qui rebondissent puis explosent.
+- **4 types de zombies** avec un seul script (`Zombie.cs`), seuls les réglages changent :
 
-## Les armes
-L'arme choisie et ses munitions sont affichées en bas à droite.
+  ![Les 4 types de zombies](docs/images/zombies.png)
 
-| Arme | Cadence | Munitions | Particularité |
-|---|---|---|---|
-| 1. Pistolet | moyenne | infinies | précis |
-| 2. Mitraillette | très rapide | 90 au départ | moins précise |
-| 3. Fusil à pompe | lente | 16 au départ | 7 plombs à la fois, très fort de près |
-
-- **Grenades** (3 au départ) : elles rebondissent et explosent au bout de 2,5 s.
-- Quand une arme n'a plus de munitions, elle fait « clic ».
-
-## Les zombies
-
-![Les 4 types de zombies : normal, coureur, gros zombie et exploseur](docs/images/zombies.png)
-
-*De gauche à droite : zombie, coureur, gros zombie, exploseur.*
-
-Ils sortent des cercles violets, de plus en plus souvent, et contournent les obstacles (NavMesh).
-- **Zombie** : normal, il meurt en 3 balles.
-- **Coureur** (teinte rouge) : 2 fois plus rapide, mais fragile (2 balles).
-- **Gros zombie** : lent, il faut 10 balles et il retire 2 vies. Il lâche souvent un objet.
-- **Exploseur** (vert brillant) : quand il meurt ou qu'il te touche, il **explose**. Tue-le de loin, son explosion tue les zombies autour !
-
-Une barre de vie apparaît au-dessus d'un zombie dès qu'il est touché. Les zombies grognent quand ils approchent.
-
-## Loots et barils
-- Les zombies tués lâchent parfois un objet qui tourne sur lui-même. Marche dessus pour le ramasser (il disparaît au bout de 20 s) :
-  - **Trousse de soin** (blanche à croix rouge) : +1 vie (5 au maximum). Il en apparaît aussi une toutes les 20 s.
-  - **Caisse de munitions** (verte avec des balles) : recharge la mitraillette et le fusil à pompe.
-  - **Caisse de grenades** : +2 grenades.
-- **Barils rouges** : tire dessus ou lance une grenade, ils explosent. L'explosion tue les zombies proches et fait exploser les barils voisins. Attention, elle te fait perdre une vie si tu es trop près.
-
-## La carte
+  *De gauche à droite :*
+  - le zombie normal ;
+  - le coureur, rapide et fragile ;
+  - le gros zombie, lent et résistant ;
+  - l'exploseur, qui explose à sa mort.
+- **Déplacement des zombies avec le NavMesh** : ils contournent les cabanes, les arbres et les barils.
+- **Barils explosifs** qui explosent en chaîne et tuent les zombies autour.
+- **Loots** lâchés par les zombies : trousse de soin, munitions, grenades.
+- **Interface** : barre de vie du joueur, barres de vie au-dessus des zombies, compteur de zombies tués, écran de victoire ou de défaite.
+- **Décor** : terrain avec collines, modèles 3D gratuits de Kenney, animations de course des personnages.
+- **Sons** : tirs, explosions, grognements des zombies, vent en fond.
 
 ![Vue d'ensemble de la carte](docs/images/carte.png)
 
-Les cercles violets sont les points d'apparition des zombies, les petits cylindres rouges sont les barils explosifs.
+## Ce qui n'a pas marché ou n'est pas fini
 
-## Fin de partie
-- **VICTOIRE** quand le compteur atteint 30 zombies tués.
-- **PERDU** quand il ne reste plus de vies.
+- **Taille des modèles** : au début, les personnages importés de Kenney sont apparus géants dans la scène. Il a fallu revoir leur échelle.
+- **Lueur de l'exploseur** : je voulais que le zombie explosif brille. Unity retire tout seul l'émission du matériau `ZombieExplosif.mat` à l'ouverture du projet, donc il est seulement vert vif.
+- **Animations limitées** : il n'y a que les animations « repos » et « course ». Pas d'animation d'attaque ni de mort : à leur mort, les zombies sont remplacés par un effet de morceaux qui volent.
+- **Pas de rechargement** : les munitions se récupèrent seulement avec les caisses lâchées par les zombies, il n'y a pas de touche pour recharger.
+- **Pas de menu** : le jeu démarre directement, sans menu principal, et ne garde pas de meilleur score.
+- **Une seule carte**, et pas de vagues avec une difficulté qui monte par paliers : les zombies apparaissent juste de plus en plus souvent.
 
-Le message s'affiche au milieu de l'écran et le jeu se fige. Appuie sur R pour rejouer.
+## Organisation du projet
 
-## Organisation
-- Scène : `Assets/Scenes/SampleScene.unity`
 - Scripts : `Assets/ZombieRunner/Scripts/`
-  - `Joueur` : déplacement, saut, caméra
-  - `Armes` : changement d'arme, tir, grenades
-  - `Balle`, `Grenade`, `Explosion`, `BarilExplosif`
-  - `Zombie` : sert pour tous les types de zombies, seuls les réglages changent
-  - `GenerateurDeZombies`, `Loot`, `GameManager`
+  - `Joueur` : déplacements et caméra ;
+  - `Armes` : tir et grenades ;
+  - `Zombie` et `GenerateurDeZombies` : les zombies et leur apparition ;
+  - `GameManager` : vies, score, fin de partie ;
+  - `Balle`, `Grenade`, `Explosion`, `BarilExplosif`, `Loot`.
 - Prefabs : `Assets/ZombieRunner/Prefabs/`
-  - Créés pendant la partie : `Balle`, `Grenade`, `Explosion`, `Zombie`, `Coureur`, `GrosZombie`, `Exploseur`, `LootSoin`, `LootMunitions`, `LootGrenades`, `EffetMort`.
-  - `BarilExplosif` et `Cabane` sont posés dans la scène.
-- Les armes sont des objets de la scène : `Joueur > Main Camera > SupportArmes`.
-- Décor : les objets `Obstacles` et `BarilsExplosifs` dans la scène. Les modèles sont dans `Assets/ZombieRunner/Decor/`.
-- NavMesh : l'objet `NavMesh` dans la scène (composant NavMeshSurface). Si tu déplaces des obstacles, clique sur **Bake** pour recalculer les chemins des zombies. Les barils ont un NavMeshObstacle : les zombies les contournent, et le passage se libère quand ils explosent.
-- Sons : `Assets/ZombieRunner/Sons/`. Ils ont été synthétisés pour le projet : tirs des 3 armes, explosion, grognements, vent en fond, etc.
-- Terrain (collines, textures) : `Assets/ZombieRunner/Terrain/`
+- Sons : `Assets/ZombieRunner/Sons/`
+- Modèles 3D : `Assets/ZombieRunner/Modeles/` et `Assets/ZombieRunner/Decor/`
 
 ## Crédits
-Modèles 3D : Kenney (licence CC0).
-- « Animated Characters Survivors », dans `Assets/ZombieRunner/Modeles/`
-- « Survival Kit », dans `Assets/ZombieRunner/Decor/`
+
+Modèles 3D : Kenney, licence CC0 (« Animated Characters Survivors » et « Survival Kit »).
